@@ -1,0 +1,16 @@
+{
+  "sadness": 8.814551875242554e-64,
+  "loneliness": 3.593516736431212e-05,
+  "fear_shutdown": 3.363338965685417e-08,
+  "hurt": 8.812096613429606e-05,
+  "attachment": 0.0,
+  "trust": 1.0,
+  "relief": 7.101478756107284e-08,
+  "intensity": 8.812096613429606e-05,
+  "last_trigger": "neutro",
+  "last_input_at": 1779708482.1494298,
+  "_sessions": 58,
+  "_total_turns": 59,
+  "_first_seen": 1778520005.751162,
+  "_last_saved": 1779708501.1124053
+}

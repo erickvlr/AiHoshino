@@ -1,0 +1,13 @@
+Correção/análise automática concluída.
+
+O que foi feito localmente:
+- extração segura do pacote;
+- validação py_compile em scripts Python;
+- normalização segura de arquivos texto pequenos;
+- relatório do modelo coder para próximos patches.
+
+Validação local:
+Sem erro de sintaxe Python detectado.
+
+Análise coder:
+Modelo coder indisponível/falhou (qwen3-coder:30b-cloud): 404 Client Error: Not Found for url: http://127.0.0.1:11434/api/chat

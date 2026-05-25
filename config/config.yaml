@@ -1,0 +1,1024 @@
+
+app:
+  name: Ai Hoshino
+  debug: false
+  locale: pt-BR
+  timezone: America/Sao_Paulo
+
+runtime:
+  mode: console
+  console_wants_voice: true
+  console_wait_for_response: true
+  console_block_autonomy_while_prompt_open: true
+
+env:
+  ollama_base_url:    OLLAMA_BASE_URL
+  ollama_api_key:     OLLAMA_API_KEY
+  deepgram_api_key:   DEEPGRAM_API_KEY
+  elevenlabs_api_key: ELEVENLABS_API_KEY
+  elevenlabs_voice_id: ELEVENLABS_VOICE_ID
+  twitch_oauth:       TWITCH_OAUTH
+  discord_token:      DISCORD_TOKEN
+
+
+#  ÁUDIO — Dispositivos
+#
+#  Saída/TTS: somente CABO VIRTUAL. Não usa SteelSeries nem Windows padrão como fallback.
+#  Entrada/STT: microfone REAL. Não use CABLE Output aqui, senão a IA escuta a própria voz.
+#
+audio:
+  discovery:
+    refresh_on_boot:      true
+    save_snapshot:        true
+    snapshot_path:        data/cache/audio_devices.json
+    prefer_default_on_missing: false
+    virtual_only_fallback: true
+    allow_virtual_input_for_stt: false
+    virtual_output_names:
+      - "CABLE Input (VB-Audio Virtual Cable)"
+      - "VB-Audio Virtual Cable"
+      - "VB-Cable"
+      - "CABLE-A Input"
+      - "CABLE-B Input"
+    virtual_input_names:
+      - "CABLE Output (VB-Audio Virtual Cable)"
+      - "VB-Audio Virtual Cable"
+      - "VB-Cable"
+      - "CABLE-A Output"
+      - "CABLE-B Output"
+
+  devices:
+    input:
+      mic_device_index: null
+      mic_device_name:  ''
+      mic_host_name:    ''
+    output:
+      device_index: null
+      device_name:  'CABLE Input (VB-Audio Virtual Cable)'
+      host_name:    ''
+
+  input:
+    sample_rate:           16000
+    channels:              1
+    dtype:                 float32
+    # Perfil tempo real: chunks menores e finalização de silêncio mais rápida.
+    chunk_ms:              20
+    pre_speech_buffer_ms:  180
+    max_utterance_seconds: 12
+    silence_ms:            520
+    min_speech_ms:         160
+    push_to_talk_enabled:  false
+    push_to_talk_key:      right ctrl
+    open_listen_enabled:   true
+    # Hotkeys para alternar modo de entrada de voz:
+    #   discord_mode_key → Shift Esquerdo: IA ouve/responde SOMENTE pelo Discord
+    #   pc_mode_key      → Shift Direito:  IA ouve/responde SOMENTE pelo microfone do PC
+    discord_mode_key: left shift
+    pc_mode_key:      right shift
+    volume_interrupt_threshold: 0.045
+
+  output:
+    sample_rate: 44100
+    channels:    1
+    auto_play:   true
+    device_index: null
+    blocksize:   1024
+
+
+#  STT — Reconhecimento de Fala (Deepgram)
+
+stt:
+  enabled:               true
+  provider:              deepgram
+  auto_start_microphone: true
+  phrase_time_limit_seconds: 12
+  request_timeout_seconds:   20
+  print_transcripts:     true
+
+  barge_in:
+    enabled:                   false
+    # Desligado para evitar que a Ai interrompa a própria fala quando o cabo virtual
+    # vaza no STT. Ligue manualmente só depois de testar o microfone isolado.
+    ignore_tts_initial_ms:     900
+    require_speech_ms:         320
+    min_interrupt_interval_ms: 1200
+    rms_threshold:             0.075
+
+  echo_guard:
+    enabled:                   true
+    mute_while_tts:            true
+    drop_ai_echo_transcripts:  true
+    release_delay_ms:          1200
+
+  deepgram:
+    streaming:       true
+    api_key_env:     DEEPGRAM_API_KEY
+    model:           nova-3
+    language:        pt-BR
+    interim_results: true
+    # Antes estava 900ms; isso fazia a IA demorar quase 1s só para receber o fim da fala.
+    endpointing_ms:  320
+    utterance_end_ms: 650
+    smart_format:    false
+    punctuate:       false
+    fallback_to_prerecorded_on_stream_error: true
+
+
+#  PERSONA RUNTIME — Few-shot + Lorebook + Probabilidade
+#  O Python injeta gíria/zueira por porcentagem. A IA não decide sozinha.
+persona_runtime:
+  enabled: true
+  file: config/persona.json
+
+
+#  LLM — Modelo de Linguagem Principal (Ollama)
+
+llm:
+  provider:      ollama
+  endpoint_env:  OLLAMA_BASE_URL
+  api_key_env:   OLLAMA_API_KEY
+  endpoint:      http://127.0.0.1:11434/api
+  model:         gemma4:31b-cloud
+  context_size:  8192
+
+  generation:
+    temperature:       0.62
+    min_p:             0.05
+    top_p:             0.88
+    top_k:             40
+    repeat_penalty:    1.1
+    repeat_last_n:     2048
+    frequency_penalty: 0.03
+    presence_penalty:  0.02
+
+  stop_strings:
+    - <|eot_id|>
+    - <|im_end|>
+    - '[AYKO STATE]'
+
+  banned_tokens: ''
+
+  ollama_cloud:
+    required_model:    gemma4:31b-cloud
+    recommended_setup:
+      - ollama signin
+      - ollama pull gemma4:31b-cloud
+    local_gateway:  http://127.0.0.1:11434/api
+    direct_api:     https://ollama.com/api
+    api_key_env:    OLLAMA_API_KEY
+
+# LLM para respostas de texto (conversa principal)
+
+
+llm_text:
+  api_base_env:    OLLAMA_BASE_URL
+  api_key_env:     OLLAMA_API_KEY
+  model:           gemma4:31b-cloud
+  context_size:    8192
+  request_timeout_seconds: 20
+  low_latency_request_timeout_seconds: 16
+  normal_request_timeout_seconds: 38
+  log_phase_timing: false
+
+  # Perfil realtime: menor num_predict = primeira resposta mais rápida.
+  # O fallback ainda sobe tokens se vier vazio/truncado.
+  max_tokens:      260
+  recent_turns:    3
+  temperature:     0.62
+  disable_thinking: true
+  # force_no_think: envia think:false SEMPRE no payload, independente de disable_thinking
+  # Necessário para modelos que ignoram o campo disable_thinking mas respeitam think:false
+  force_no_think: true
+  force_direct_final_answer: true
+  retry_empty_response: true
+  empty_retry_timeout_seconds: 8
+  min_p:             0.05
+  top_p:             0.88
+  top_k:             40
+  repeat_penalty:    1.1
+  repeat_last_n:     2048
+  frequency_penalty: 0.03
+  presence_penalty:  0.02
+  stop_strings:
+    - <|eot_id|>
+    - <|im_end|>
+    - '[AYKO STATE]'
+    - <think>
+    - </think>
+    - '[think]'
+    - '[/think]'
+  banned_tokens: ''
+  debug_payload:  false
+
+
+
+# LLM para análise de imagens (visão)
+
+
+llm_image:
+  # Arte não usa ollama run/local.
+  # O Ollama Cloud atual do app expõe LLMs cloud; /v1/images/generations retornou 404.
+  # Por isso a arte é gerada como SVG via /api/chat usando modelo cloud.
+  generation_model: gemma4:31b-cloud
+  generation_fallback_models: [qwen3.5:cloud, kimi-k2.6:cloud, glm-5.1:cloud]
+  generation_timeout_seconds: 180
+  cloud_api_base: https://ollama.com/api
+  api_base_env:    OLLAMA_BASE_URL
+  api_key_env:     OLLAMA_API_KEY
+  model:           qwen3-vl:cloud
+  model_candidates:
+    - qwen3-vl:cloud
+    - gemma3:27b-cloud
+  request_timeout_seconds: 90
+  # Log opcional de requests LLM em arquivo JSONL, sem poluir console.
+  log_requests_jsonl_enabled: false
+  requests_log_path: data/logs/llm_requests.jsonl
+  max_tokens:      3500
+  temperature:     0.55
+  png_width:       1024
+  png_height:      1024
+  vision_enabled:  true
+  try_openai_compatible: false
+
+multimodal:
+  enabled:      false
+  endpoint:     http://127.0.0.1:11434/api
+  model:        qwen3-vl:cloud
+  context_size: 1000
+  strategy:     auto
+  max_tokens:   220
+  temperature:  0.2
+
+
+#  VISÃO — Captura e análise de tela
+
+vision:
+  hotkey_enabled:              true
+  hotkey:                      right shift
+  hotkey_cooldown_seconds:     0.3
+  hotkey_min_hold_seconds:     0.45
+  hotkey_max_hold_seconds:     3.0
+  screenshot_timeout_seconds:  8.0
+  jpeg_quality:                85
+  max_width:                   1280
+  max_answer_chars:            220
+  max_answer_sentences:        2
+  ocr_enabled:                 true
+  ocr_language:                por+eng
+  ocr_timeout_seconds:         8.0
+  ocr_max_chars:               3500
+  tesseract_command:           ''
+
+  hotkey_prompt: >
+    Olhe a tela atual como Ai Hoshino. Use o print, OCR, memória e contexto do momento.
+    Seja curta, prática, curiosa e protetora com Erick. Diga o que importa agora em no
+    máximo duas frases. Não narre ações e não invente perigo.
+
+  periodic_enabled:               false
+  periodic_interval_seconds:      25
+  realtime_interval_seconds:      5
+  realtime_min_interval_seconds:  2
+  periodic_startup_delay_seconds: 8
+  periodic_skip_while_listening:  true
+  periodic_speak_on_change:       false
+
+  periodic_prompt: >
+    Varredura visual automática silenciosa da Ai. Leia a tela como contexto operacional.
+    Resuma em uma frase o aplicativo/tela, texto importante e qualquer mudança relevante.
+    Não fale com Erick; isto é memória perceptiva interna.
+
+  realtime_prompt: >
+    Modo tempo real visual da Ai. Tire um print mental da tela agora, compare com a
+    leitura anterior e atualize a percepção interna. Resuma em uma frase o que mudou,
+    objeto/janela/texto importante e intenção provável de Erick.
+    Não fale com Erick; isto é memória perceptiva contínua.
+
+  intent_llm_enabled:            true
+  intent_llm_min_chars:          4
+  intent_llm_max_tokens:         90
+  intent_llm_temperature:        0.0
+  intent_capture_without_wake_word: true
+  intent_policy: >
+    O LLM decide semanticamente se a fala precisa de visão atual; não depende só de
+    /vision, hotkey ou palavra Ai.
+
+  comment_controller_enabled: true
+  comment_cooldown_seconds:   24
+
+
+#  TTS — Síntese de Voz
+
+tts:
+  enabled:   true
+  # Providers disponíveis: pocket_tts | gptsovits | tts2 | cartesia
+  # tts2 = ElevenLabs separado em services/tts2.py
+  provider:  tts2
+  # TTS2 agora é o pipeline de qualidade separado.
+  # cartesia = voz mais limpa/natural igual ao Aiko; elevenlabs = usa ELEVENLABS_API_KEY.
+  tts2:
+    engine: cartesia
+    cleanup_temp_files: true
+  auto_play: true
+  reliable_mode: true
+  generation_retries: 1
+  max_chars_per_utterance: 260
+  sentence_min_chars: 18
+  show_chunk_sync:  false
+  emotion_mode:     true
+  request_timeout_seconds: 60
+  # Realtime: liga pipeline paralelo para reduzir latência percebida do TTS.
+  pipeline_parallel: false
+  allow_external_interruptions: false
+  playback:
+    sample_rate: 44100
+    blocksize:   1024
+    channels:    1
+    tail_padding_ms: 300
+
+
+  # --- Pocket TTS (local, CPU) 
+  pocket_tts:
+    model_id:      kyutai/pocket-tts
+    language:      portuguese
+    # voice: rafael | aiko | local (usa ref_audio_path do GPT-SoVITS)
+    voice:         local
+    # 0 = automático (recomendado para Xeon: usa núcleos disponíveis)
+    torch_threads: 0
+    quiet_logs:    true
+    # --- Otimizações de latência ---
+    # Resample de saída: 16000 = 16 kHz (corta ~30% de processamento vs 24 kHz nativo).
+    # Use 0 para manter a sample_rate nativa do modelo sem resample.
+    output_sample_rate: 16000
+    # Streaming de playback em chunks (amostras). O áudio começa a tocar assim que
+    # a geração termina e o arquivo é escrito, reduzindo latência percebida.
+    # 4096 ~= 256 ms @ 16 kHz. Use 0 para desabilitar.
+    stream_chunk_samples: 4096
+
+  # --- GPT-SoVITS (local, requer servidor separado) 
+  gptsovits:
+    api_url:        http://127.0.0.1:9880/tts
+    ref_audio_path: ''
+    prompt_text:    ''
+    prompt_lang:    auto
+    text_lang:      auto
+    sample_steps:   8
+    top_k:          15
+    top_p:          1.0
+    temperature:    1.0
+    repetition_penalty: 1.35
+    speed_factor:   1.0
+    text_split_method: cut5
+    batch_size:     1
+    batch_threshold: 0.75
+    split_bucket:   true
+    parallel_infer: true
+    super_sampling: false
+    streaming_mode: false
+    media_type:     wav
+    fragment_interval: 0.3
+    seed:           -1
+
+  # --- ElevenLabs (API) ---------------------------------------------------
+  elevenlabs:
+    api_key_env:      ELEVENLABS_API_KEY
+    voice_id_env:     ELEVENLABS_VOICE_ID
+    voice_id:         'hpp4J3VqNfWAUOO0d1Us'
+    model_id:         eleven_multilingual_v2
+    output_format:    mp3_44100_128
+    stability:        0.38
+    similarity_boost: 0.86
+    style:            0.62
+    use_speaker_boost: true
+    print_errors:     true
+
+  # --- Cartesia (API) 
+
+
+  cartesia:
+    api_key_env: CARTESIA_API_KEY
+    voice_id_env: CARTESIA_VOICE_ID
+    # Cole o voice_id da Voice Library do painel Cartesia
+    # Voz usada no Aiko como referência de qualidade. Troque se quiser outra voz no painel Cartesia.
+    voice_id:    '840adfc5-1e97-4c89-952c-af6dc0e6fee1'
+    # sonic-3 = mais natural/expressivo; sonic-2 = mais rápido.
+    model_id:    sonic-3
+    # pt = português; en, es, fr, de, it, ja, ko, zh também disponíveis
+    language:    pt
+    # wav (recomendado, sem decode extra) ou mp3
+    output_format: wav
+    sample_rate:   44100
+    # Velocidade: slowest | slow | normal | fast | fastest
+    speed:         normal
+    # Emoção experimental (lista), ex: [positivity:high, curiosity]
+    emotion:       []
+    print_errors:  true
+
+  # --- Reações emocionais (interjeições antes da fala) -------------------
+  reactions:
+    chance:               0.0
+    min_interval_seconds: 18.0
+    choices: [hm, ah, eita, uau, uh]
+
+
+#  MEMÓRIA — ChromaDB + embeddings
+
+memory:
+  enabled:             true
+  provider:            chroma
+  collection:          vtuber_memory
+  persist_directory:   data/memory/chroma_db
+  embedding_provider:  ollama
+  embedding_model:     nomic-embed-text
+  api_key_env:         OLLAMA_API_KEY
+  request_timeout_seconds: 8
+  search_results:      10
+  min_relevance_score: 0.22
+  fact_min_score:      0.62
+  fact_max_per_turn:   6
+  long_term_min_score: 0.86
+  long_term_priority:  0.9
+  emotional_priority:  0.88
+  behavioral_priority: 0.84
+  compact_prompt_items:  3
+  max_prompt_items:      6
+  deep_prompt_items:     10
+  recent_today_items:    10
+  rag_max_chars:         900
+  text_memory_load_limit: 1500
+  # Memória limpa: conversa bruta fica só em RAM; disco/Chroma recebem fatos úteis.
+  short_term_turn_limit: 40
+  store_raw_dialogue: false
+  raw_dialogue_min_score: 0.78
+  compact_text_memory_on_boot: true
+
+
+#  ANTI-REPETIÇÃO
+
+anti_repetition:
+  input_duplicate_window_seconds: 18.0
+  echo_similarity:    0.86
+  answer_similarity:  0.84
+  max_recent_answers: 12
+
+
+#  ORQUESTRADOR — Núcleo de turno / roteamento
+
+orchestrator:
+  turn_timeout_seconds:   45
+  max_queue_size:         24
+  auto_speak:             true
+  store_conversations:    true
+  store_direct_responses: true
+  recent_turns_limit:     16
+  allow_image_route:      true
+  allow_plugin_actions:   true
+  allow_command_plugins:  true
+  plugin_timeout_seconds: 1.2
+  memory_timeout_seconds: 1.2
+  low_latency_sources: [microphone, microphone_deepgram, console_voice]
+  low_latency_turn_timeout_seconds: 22
+  low_latency_context_size: 4096
+  low_latency_max_tokens: 180
+  low_latency_recent_turns: 2
+  low_latency_skip_memory: true
+  low_latency_skip_plugins: false
+  low_latency_plugin_timeout_seconds: 0.45
+  low_latency_memory_timeout_seconds: 0.35
+  image_keywords:
+    - imagem
+    - foto
+    - descreve a tela
+    - print
+    - screenshot
+    - desenho
+
+
+
+# Modo “servidor” da IA
+# Quando desativado por “ai desativar servidor”, a IA só responde se for chamada/mentionada.
+server_mode:
+  enabled: true
+  default_active: true
+  wake_words: ["ai", "ia", "aiko", "ayko", "ai hoshino"]
+  mention_affinity_gain: 0.04
+  mention_empathy_gain: 0.05
+  mention_attachment_gain: 0.05
+
+# Segurança de rede/local. Não expõe serviços em 0.0.0.0 por padrão.
+security:
+  bind_localhost_only: true
+  allowed_client_ips: ["127.0.0.1", "::1"]
+  require_bridge_token: true        # PATCH: token obrigatório para acessar a bridge HTTP local
+  bridge_token_env: AI_BRIDGE_TOKEN  # defina AI_BRIDGE_TOKEN no .env ou variável de ambiente
+  deny_open_ports_by_default: true
+
+#  PLUGINS
+
+plugins:
+  auto_discovery: true
+  enabled:
+    - clock_plugin
+    - mood_plugin
+    - core_commands_plugin
+    - ai_middleware_plugin
+    - diana_middleware_plugin
+    - controller_plugin
+    - mode_sync_plugin
+    - content_moderation_plugin
+  blocked: []
+
+
+#  PESQUISA WEB
+
+web_research:
+  enabled:         true
+  max_results:     5
+  timeout_seconds: 12
+  summary_max_tokens: 360
+  user_agent:      Mozilla/5.0 AiHoshinoResearch/1.0
+  auto_research_when_explicit: true
+
+
+#  CONTROLADOR — Automação do computador (pyautogui)
+
+controller:
+  art_output_dir: data/generated_art
+  open_generated_art: true
+  enabled: true
+  wake_word: ai
+  natural_requires_wake_word: false
+  capture_context_on_command:  true
+  permissions:
+    browser:      true
+    applications: true
+    files:        true
+    system_keys:  true
+    network:      true
+  default_browser_url:      https://www.google.com
+  default_music_provider:   youtube
+  app_type_delay_seconds:   1.0
+  typing_focus_delay_seconds: 0.25
+  typing_interval_seconds:  0.01
+  pyautogui_pause_seconds:  0.04
+  pyautogui_failsafe:       true
+  github_search_timeout_seconds:   25
+  github_download_timeout_seconds: 120
+  llm_action_router: false
+  app_map:
+    chrome:   [cmd, /c, start, chrome]
+    edge:     [cmd, /c, start, msedge]
+    opera:    [cmd, /c, start, opera]
+    explorer: [cmd, /c, start, explorer]
+
+
+#  AUTONOMIA — Loop de consciência estilo Neuro-sama
+
+autonomy:
+  enabled:           true
+  mode:              respectful
+  sync_interval_ms:  700
+  # invasiveness: 0.0 = nunca fala por conta; 1.0 = fala sempre que pode
+  # 0.93 = Ai fala com alta frequência — estilo Neuro-sama
+  invasiveness:      0.28
+  curiosity:         0.62
+  idle_timer_ms:     1200
+  # Neuro/Kira-like, mas controlado para não spammar nem gastar token à toa.
+  min_idle_before_speak_seconds: 40
+  min_seconds_between_proactive_speech: 90
+  defer_while_user_typing: true
+  defer_while_user_speaking: true
+  defer_after_user_activity_seconds: 6
+  max_proactive_per_idle_window: 1
+  # controller_llm_enabled usa o próprio llm_text para decidir se fala ou fica quieta.
+  # dedicated_controller_llm fica false para NÃO iniciar um segundo LLM/modelo.
+  controller_llm_enabled:    true
+  dedicated_controller_llm:  false
+  controller_max_tokens:     180
+  controller_temperature:    0.20
+  # AutonomyEngine — autonomia real em todo o projeto, com Safety Governor.
+  startup_delay_seconds: 8
+  loop_interval_seconds: 12
+  max_actions_per_hour: 18
+  external_message_cooldown_seconds: 30
+  allow_proactive_speech: true
+  discord_social_proposals: true
+  discord_dm_requires_owner_approval: true
+  discord_dm_proposal_cooldown_seconds: 900
+  min_social_score_for_proactive_speech: 0.48
+  min_social_score_for_dm_proposal: 0.62
+  require_approval_for_medium_risk: false
+  log_path: data/logs/autonomy_actions.jsonl
+
+
+#  PATIENCE — Gatilho de silêncio (Infinite Loop Neuro-sama)
+
+patience:
+
+  # Estilo Kira/Neuro: estágios reais de silêncio, sem spammar.
+  kira_style_stages: true
+  stage_checkin_seconds: 35
+  stage_topic_seconds: 75
+  stage_deep_seconds: 150
+  max_interjections_per_idle_window: 2
+  idle_thought_interval_seconds: 45
+  alive_loop_enabled: true
+  movie_quote_chance: 0.10
+  movie_quote_min_level: 0.45
+  enabled:   true
+  tick_seconds: 2
+  startup_delay_seconds: 12
+  # Tempo de silêncio total antes de nível máximo ser atingido
+  full_silence_seconds:  120
+  # Ai começa a tomar iniciativa após este tempo sem atividade
+  trigger_after_seconds: 24
+  # 0.0-1.0: iniciativa social. Alto demais vira spam; 0.58 mantém presença sem gastar token.
+  action_level:  0.58
+  cooldown_seconds: 45
+  min_idle_after_user_activity_seconds: 22
+  min_idle_after_ai_activity_seconds: 40
+  speak:       true
+  show_console_monitor: false
+  # Usa o mesmo llm_text; deixe vazio para não carregar segundo modelo.
+  controller_model:  ''
+
+
+#  MODOS DE OPERAÇÃO
+
+modes:
+  twitch:     memory_augmented
+  memory:     compact
+  controller: permissive
+
+
+#  MCP — Model Context Protocol
+
+mcp:
+  enabled:          true
+  allow_tool_calls: true
+  llm_intent_router:          false
+  llm_intent_min_confidence:  0.58
+  max_tool_result_chars:      1800
+  tool_timeout_seconds:       20
+
+
+#  SIMULADOR EMOCIONAL
+
+emotion_simulator:
+  enabled:              true
+  intensity_multiplier: 1.35
+  decay_per_turn:       0.07
+  max_prompt_intensity: 0.95
+  prompt_injection:     true
+
+emotion_persistence:
+  save_interval_seconds: 30.0
+
+
+#  VTUBE STUDIO — Integração de avatar
+
+vtube_studio:
+  enabled: true
+  websocket_url_env: VTUBE_STUDIO_WS_URL
+  websocket_url:     ws://127.0.0.1:8001
+  plugin_name:       Ai Hoshino
+  plugin_developer:  Erick
+  token_path:        data/cache/vtube_studio_token.json
+  send_hotkeys_on_state: true
+  hotkeys:
+    on_listening_start: ''
+    on_listening_stop:  ''
+    on_thinking_start:  ''
+    on_thinking_stop:   ''
+    on_speaking_start:  ''
+    on_speaking_stop:   ''
+  parameters:
+    mouth_open: MouthOpen
+  zwaif_emotes:
+    enabled: true
+    cooldown_seconds: 1.2
+    map:
+      neutral:    ''
+      happy:      4_LoveEyes
+      curious:    3_StarEyes
+      sad:        5_Cry
+      lonely:     5_Cry
+      fear:       2_BlackFace
+      angry:      2_BlackFace
+    keywords:
+      happy:   [feliz, alegre, obrigado, boa, gostei, sorr, haha, kkk, amor, fofo, '*feliz*']
+      curious: [curiosa, curioso, interessante, olha, ver, analisa, o que é, estrela, '*curiosa*']
+      sad:     [triste, tristeza, cansado, dor, chorei, chorar, choro, '*triste*']
+      lonely:  [solidão, sozinha, sozinho, abandonada, ninguém, ficar só, '*solitária*']
+      fear:    [medo, ameaça, desligar, vou te desligar, perigo, assustada, assustador, '*medo*']
+      angry:   [raiva, brava, irritada, pare, não gostei, odio, ódio, '*brava*']
+      neutral: [neutro, normal, calma, ok]
+  zwaif_look:
+    map:
+      center:         ''
+      look_soft_left: ''
+      look_left:      'sombria'
+      look_hard_left: ''
+      look_soft_right: 'olhos brilhantes'
+      look_right:      'cantar'
+      look_hard_right: 'brava'
+
+
+#  TWITCH
+
+twitch:
+  enabled:       true
+  channel:       onlym3e_
+  bot_username:  onlym3e_
+  oauth_token_env: TWITCH_OAUTH
+  ignore_commands:  true
+  cooldown_per_user_seconds: 8.0
+  queue_maxsize:    60
+  moderators:       []
+  max_message_chars: 300
+  filter_links:     true
+  min_message_chars: 2
+  read_only:        false
+  reply_prefix:     ''
+  reply_in_chat:    true
+  ignore_self_messages: false
+  bot_echo_window_seconds: 20
+
+
+#  DISCORD
+
+discord:
+  help_intervention_enabled: true
+  help_intervention_cooldown_seconds: 120
+  enabled:       true
+  respond_in_dm: true
+  ignore_messages_mentioning_other_members: true
+  wake_words: ["ia", "aiko", "ai"]
+  owner_only_file_repair: true
+  priority_guild_ids: []
+  # owner_ids/admin_ids/authorized_user_ids podem ser usados; Erick padrão já está no código.
+  token_env:     DISCORD_TOKEN
+  allowed_channel_ids: []
+  ignore_bots:   true
+  ignore_commands: true
+  reply_in_channel: true
+  reply_max_chars: 1800
+  wants_voice:   true
+  cooldown_per_user_seconds: 2.0
+  max_message_chars: 800
+  ignore_bots: true
+  wants_voice: true
+  # Comandos por texto: IA start, IA stop, IA entrar, IA sair, IA status
+  command_prefix: "IA "
+
+  # Segurança: comandos/ações sensíveis via Discord só para estes IDs.
+  # Dono padrão: Erick. Para adicionar outra pessoa, coloque outro ID abaixo.
+  owner_only_commands: true
+  owner_ids:
+    - "936533144218239016"
+    # - "COLOQUE_OUTRO_ID_AQUI"
+  admin_ids:
+    - "1013120151937351761"
+    # - "COLOQUE_OUTRO_ID_AQUI"
+  # Fallback temporário se o ID real ainda não foi configurado. Melhor usar ID.
+  owner_names: ["erick", "Erick"]
+  owner_only_file_repair: true
+  file_inbox_enabled: true
+  file_inbox_supported: [".txt", ".zip", ".rar", ".7z"]
+  # Política pública: qualquer membro pode usar só funções seguras abaixo.
+  public_generate_art_enabled: true
+  public_image_analysis_enabled: true
+  public_art_prompt_max_chars: 600
+
+  
+# Voz e Chamada
+  voice_enabled: true
+  voice_self_deaf: true          # Mantém true para compatibilidade com servidores restritos
+  voice_connect_attempts: 5      # Aumentado para maior resiliência
+  voice_connect_timeout: 45.0    # Aumentado para evitar o erro de timeout do handshake
+  voice_chunk_seconds: 4.0       # Blocos menores para o Deepgram não dar timeout
+  voice_min_bytes: 3000
+  voice_reply_in_text_channel: true
+  voice_wake_words: ["ia", "ayko", "aiko"]
+
+  # Presença/status da IA no Discord.
+  presence_enabled: true
+  presence_status: "online     online, idle, dnd, invisible"
+  presence_type: "playing"       # playing/jogando, watching/assistindo, listening/ouvindo
+  presence_text: "Perdida no mar de solidão..."
+
+  # MCP e visão podem ser ligados/desligados por comando do dono:
+  # IA mcp ligar/desligar | IA visão ligar/desligar
+  mcp_control_from_discord: true
+  vision_control_from_discord: true
+
+  # Lista de telefone: pessoas que a IA pode chamar por DM com link da chamada.
+  # Use: IA chamar Erick ou /ia_chamar Erick
+  phonebook:
+    - id: "1013120151937351761"
+      name: "Erick"
+    # - id: "COLOQUE_OUTRO_ID_AQUI"
+    #   name: "Nome da pessoa"
+  call_invite_max_age_seconds: 3600
+  call_invite_max_uses: 1
+  call_dm_template: "Ei, {name}. Sou a IA do Erick. Tô te chamando pra uma conversa rápida na chamada. Entra por aqui quando puder: {link}"
+
+  # Voz/chamada Discord: use /ia_join ou escreva "IA entrar" no chat.
+  voice_enabled: true
+  # Evita loop infinito quando o gateway de voz fecha com 4017.
+  # Aumentamos timeout e tentativas para maior estabilidade de conexao.
+  voice_connect_timeout: 30.0
+  voice_connect_attempts: 3
+  voice_chunk_seconds: 5.0
+  voice_min_bytes: 3500
+  voice_reply_in_text_channel: true
+  # A IA so responde na chamada quando ouvir uma dessas palavras. Deixe [] para responder tudo.
+  voice_wake_words: ["ia"]
+
+  # Volume do TTS enviado ao canal de voz Discord (1.0 = normal, 0.5 = metade, 2.0 = dobro)
+  # Requer ffmpeg instalado no PATH para funcionar.
+  discord_voice_volume: 1.0
+
+
+#  MODERAÇÃO DE CONTEÚDO
+
+moderation:
+  enabled:         true
+  block_jailbreak: true
+  block_nsfw:      true
+  block_hate_speech: true
+  log_blocked:     true
+  twitch_only:     false
+  # Blacklist customizada: termos aqui e em black.list são cortados antes de entrar no LLM.
+  custom_blacklist_action: redact   # redact = troca por [CORTADO]; block = descarta a mensagem inteira
+  redaction_token: "[CORTADO]"
+  load_black_list_file: true
+  black_list_path: black.list
+  custom_blacklist:
+    - holocausto
+
+#  PROMPT CUSTOMIZADO
+
+prompt:
+  custom_prompt_enabled: true
+  injection_enabled:     true
+  max_injections:        18
+  max_custom_rules:      8
+
+  # Controle de injections pesadas: reduz tokens em mensagens simples como "oi".
+  injection_policy:
+    controller_mode: on_demand
+    controller_keywords: ["abrir", "abre", "executar", "cmd", "terminal", "app", "aplicativo", "navegador", "url", "site", "arquivo", "pasta", "ler arquivo", "corrigir arquivo", "/app", "/url", "/browser", "/google", "/type", "/key", "/hotkey", "/erase"]
+    system_updates_interval_seconds: 900
+    mode_sync_interval_seconds: 600
+    focus_mode_interval_seconds: 600
+
+
+# Gerenciador de tokens/contexto — inspirado no Neuro, mas adaptado para Ai.
+# Objetivo: não mandar contexto pesado em mensagens simples, sem cortar inteligência em tarefas técnicas.
+token_budget:
+  enabled: true
+
+  # Classificação da entrada
+  simple_max_chars: 24
+  compact_max_chars: 160
+  deep_min_chars: 420
+
+  # Pedido do host: manter conjunto especial ativo. A economia vem de tokens/contexto/cache, não removendo módulos.
+  preserve_special_modules: true
+  simple_skip_memory: false
+  simple_skip_plugins: false
+  simple_recent_turns: 3
+  compact_recent_turns: 5
+
+  simple:
+    system_max_chars: 3800
+    injections_max_chars: 1900
+    message_max_chars: 520
+  compact:
+    system_max_chars: 5600
+    injections_max_chars: 2600
+    message_max_chars: 950
+  normal:
+    system_max_chars: 8200
+    injections_max_chars: 3600
+    message_max_chars: 1500
+  deep:
+    system_max_chars: 12500
+    injections_max_chars: 5600
+    message_max_chars: 2800
+
+
+
+
+# Governador de comportamento: evita textão casual, provocação excessiva e loops tóxicos.
+behavior:
+  enabled: true
+  simple_max_sentences: 1
+  simple_max_chars: 180
+  compact_max_sentences: 2
+  compact_max_chars: 360
+  normal_max_sentences: 4
+  normal_max_chars: 700
+  max_consecutive_sassy_turns: 2
+  soften_aggression: true
+
+# Comprimento adaptativo de resposta — orquestrador decide curto/longo de forma inteligente.
+# A IA calibra o tamanho da resposta baseado na complexidade da pergunta.
+adaptive_response:
+  enabled: true
+  # Frases/palavras que indicam pedido de resposta CURTA
+  short_triggers:
+    - "oi"
+    - "olá"
+    - "ok"
+    - "sim"
+    - "não"
+    - "tá"
+    - "certo"
+    - "legal"
+    - "valeu"
+    - "obrigado"
+    - "e aí"
+    - "tudo bem"
+    - "o que acha"
+    - "qual é"
+    - "sério"
+    - "mesmo"
+  # Palavras-chave que indicam pedido de resposta LONGA/aprofundada
+  deep_triggers:
+    - "explica"
+    - "explicar"
+    - "como funciona"
+    - "me ensina"
+    - "detalhes"
+    - "aprofunda"
+    - "elabora"
+    - "elaborar"
+    - "completo"
+    - "tutorial"
+    - "passo a passo"
+    - "código"
+    - "codigo"
+    - "projeto"
+    - "corrigir"
+    - "corrige"
+    - "patch"
+    - "lista"
+    - "resumo detalhado"
+    - "análise"
+    - "analise"
+    - "relatório"
+    - "relatorio"
+    - "escreva"
+    - "escrever"
+  # Hint injetado no system prompt para calibrar tamanho
+  short_hint: "INSTRUÇÃO DE TAMANHO: Esta é uma resposta casual/curta. Seja concisa — 1 a 3 frases máximo. Não explique em demasia."
+  deep_hint: "INSTRUÇÃO DE TAMANHO: Esta é uma resposta aprofundada. Desenvolva com riqueza de detalhes, passos, exemplos e contexto. Seja completa e útil."
+  # Máx tokens por modo (sobrescreve llm_text.max_tokens)
+  short_max_tokens: 80
+  compact_max_tokens: 160
+  normal_max_tokens: 320
+  deep_max_tokens: 850
+
+
+# Ponte HTTP local para um bot C# usando Discord.Net controlar a Ai Hoshino.
+discord_net_bridge:
+  enabled: false
+  host: 127.0.0.1
+  port: 8787
+  owner_only_voice_actions: true
+  proactive_enabled: true
+  proactive_min_gap_seconds: 900
+  proactive_min_affinity: 0.65
+
+
+
+# Patch Aiko Discord 100% Python — discord_chat.py controla tudo
+llm_coder:
+  model: gemma4:31b-cloud
+  endpoint: http://127.0.0.1:11434/api
+  timeout_seconds: 120
+  num_predict: 6000
+  max_files: 18
+  max_chars_per_file: 12000
+  fallback_models: ["qwen3-coder:30b-cloud", "qwen2.5-coder:32b", "qwen2.5-coder:14b"]
+
+discord_patch:
+  version: 2026-05-14
+
+# Chaves lidas por services/discord_chat.py
+discord_owner_only_defaults_note: "Comandos perigosos continuam protegidos por discord.owner_ids/admin_ids/authorized_user_ids."
+
+# Leitor de roteiro por Discord/TTS
+script_reader:
+  enabled: true
+  scripts_dir: scripts
+  max_file_bytes: 200000
+  max_chars_per_block: 360
+  max_blocks: 300
+  delay_between_blocks_seconds: 0.25
+  persona_rewrite_enabled: true
+  rewrite_max_tokens: 220
+  rewrite_temperature: 0.75
+  rewrite_timeout_seconds: 18.0
+  announce_done: true

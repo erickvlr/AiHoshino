@@ -1,0 +1,5 @@
+Oi, chat. Hoje eu vou ler esse roteiro com energia de idol vtuber, sem parecer manual técnico.
+
+Primeiro, a gente testa se o TTS está saindo no lugar certo. Depois, se tudo estiver funcionando, dá para usar isso em live, Discord ou gravação.
+
+Se precisar pausar, use /pausar_roteiro. Para voltar, use /continuar_roteiro. Para cancelar tudo, use /parar_roteiro.

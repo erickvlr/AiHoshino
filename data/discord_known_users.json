@@ -1,0 +1,18 @@
+{
+  "936533144218239016": {
+    "id": "936533144218239016",
+    "username": "eriickkj",
+    "display_name": "erick",
+    "nickname": "",
+    "guild_id": "1487129926703382628",
+    "guild_name": "AikoIA",
+    "channel_id": "1487129927550500896",
+    "channel_name": "geral",
+    "is_dm": false,
+    "roles": [],
+    "first_seen_at": 1778629203.3536544,
+    "last_seen_at": 1778714216.6567063,
+    "registered_reason": "bot_mention",
+    "last_reason": "text_command:ping"
+  }
+}

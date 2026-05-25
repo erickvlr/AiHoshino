@@ -1,0 +1,596 @@
+{
+  "default_input_index": 1,
+  "default_output_index": 6,
+  "devices": [
+    {
+      "index": 0,
+      "name": "Microsoft Sound Mapper - Input",
+      "host_name": "MME",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 1,
+      "name": "SteelSeries Sonar - Microphone ",
+      "host_name": "MME",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 2,
+      "name": "SteelSeries Sonar - Stream (Ste",
+      "host_name": "MME",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 3,
+      "name": "CABLE Output (VB-Audio Virtual ",
+      "host_name": "MME",
+      "max_input_channels": 16,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 4,
+      "name": "Microfone (3- H210)",
+      "host_name": "MME",
+      "max_input_channels": 1,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 5,
+      "name": "Microsoft Sound Mapper - Output",
+      "host_name": "MME",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 6,
+      "name": "SteelSeries Sonar - Gaming (Ste",
+      "host_name": "MME",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 7,
+      "name": "Alto-falantes (3- H210)",
+      "host_name": "MME",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 8,
+      "name": "SteelSeries Sonar - Stream (Ste",
+      "host_name": "MME",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 9,
+      "name": "CABLE In 16ch (VB-Audio Virtual",
+      "host_name": "MME",
+      "max_input_channels": 0,
+      "max_output_channels": 16,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 10,
+      "name": "SteelSeries Sonar - Chat (Steel",
+      "host_name": "MME",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 11,
+      "name": "CABLE Input (VB-Audio Virtual C",
+      "host_name": "MME",
+      "max_input_channels": 0,
+      "max_output_channels": 16,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 12,
+      "name": "SteelSeries Sonar - Media (Stee",
+      "host_name": "MME",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 13,
+      "name": "SteelSeries Sonar - Aux (SteelS",
+      "host_name": "MME",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 14,
+      "name": "SteelSeries Sonar - Microphone ",
+      "host_name": "MME",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 15,
+      "name": "Driver de captura de som primário",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 16,
+      "name": "SteelSeries Sonar - Microphone (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 17,
+      "name": "SteelSeries Sonar - Stream (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 18,
+      "name": "CABLE Output (VB-Audio Virtual Cable)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 16,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 19,
+      "name": "Microfone (3- H210)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 1,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 20,
+      "name": "Driver de som primário",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 21,
+      "name": "SteelSeries Sonar - Gaming (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 22,
+      "name": "Alto-falantes (3- H210)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 23,
+      "name": "SteelSeries Sonar - Stream (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 24,
+      "name": "CABLE In 16ch (VB-Audio Virtual Cable)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 0,
+      "max_output_channels": 16,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 25,
+      "name": "SteelSeries Sonar - Chat (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 26,
+      "name": "CABLE Input (VB-Audio Virtual Cable)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 0,
+      "max_output_channels": 16,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 27,
+      "name": "SteelSeries Sonar - Media (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 28,
+      "name": "SteelSeries Sonar - Aux (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 29,
+      "name": "SteelSeries Sonar - Microphone (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows DirectSound",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 30,
+      "name": "Alto-falantes (3- H210)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 31,
+      "name": "SteelSeries Sonar - Gaming (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 96000.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 32,
+      "name": "SteelSeries Sonar - Stream (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 33,
+      "name": "CABLE In 16ch (VB-Audio Virtual Cable)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 34,
+      "name": "SteelSeries Sonar - Chat (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 35,
+      "name": "CABLE Input (VB-Audio Virtual Cable)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 36,
+      "name": "SteelSeries Sonar - Media (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 96000.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 37,
+      "name": "SteelSeries Sonar - Aux (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 96000.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 38,
+      "name": "SteelSeries Sonar - Microphone (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 39,
+      "name": "SteelSeries Sonar - Stream (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 48000.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 40,
+      "name": "CABLE Output (VB-Audio Virtual Cable)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 48000.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 41,
+      "name": "SteelSeries Sonar - Microphone (SteelSeries Sonar Virtual Audio Device)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 48000.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 42,
+      "name": "Microfone (3- H210)",
+      "host_name": "Windows WASAPI",
+      "max_input_channels": 1,
+      "max_output_channels": 0,
+      "default_samplerate": 48000.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 43,
+      "name": "Alto-falantes (H210)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 44,
+      "name": "Microfone (H210)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 1,
+      "max_output_channels": 0,
+      "default_samplerate": 48000.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 45,
+      "name": "CABLE Output (VB-Audio Point)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 16,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 46,
+      "name": "Output (VB-Audio Point)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 0,
+      "max_output_channels": 16,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 47,
+      "name": "Input (VB-Audio Point)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 16,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 48,
+      "name": "Headphones (SteelSeries_Sonar_VAD Media Wave Speaker)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 49,
+      "name": "Line Out (SteelSeries_Sonar_VAD Stream Wave)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 50,
+      "name": "SteelSeries Sonar - Stream (SteelSeries_Sonar_VAD Stream Wave)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 51,
+      "name": "Line Out (SteelSeries_Sonar_VAD Chat Capture Wave)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 52,
+      "name": "SteelSeries Sonar - Microphone (SteelSeries_Sonar_VAD Chat Capture Wave)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 53,
+      "name": "Output (SteelSeries_Sonar_VAD Chat Wave Speaker)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 54,
+      "name": "Headphones (SteelSeries_Sonar_VAD Aux Wave Speaker)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 55,
+      "name": "Headphones (SteelSeries_Sonar_VAD Game Wave Speaker)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 0,
+      "max_output_channels": 8,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 56,
+      "name": "SPDIF Out (HD Audio SPDIF out)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    },
+    {
+      "index": 57,
+      "name": "MIDI (Wave)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0,
+      "is_input": true,
+      "is_output": false
+    },
+    {
+      "index": 58,
+      "name": "Output (Wave)",
+      "host_name": "Windows WDM-KS",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0,
+      "is_input": false,
+      "is_output": true
+    }
+  ]
+}

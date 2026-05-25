@@ -1,0 +1,73 @@
+{"time": 0, "text": "oi", "needs_vision": false, "target": "", "reason": "saudacao simples nao pede visao"}
+{"time": 0, "text": "opa", "needs_vision": false, "target": "", "reason": "saudacao simples nao pede visao"}
+{"time": 0, "text": "valeu", "needs_vision": false, "target": "", "reason": "agradecimento simples nao pede visao"}
+{"time": 0, "text": "ok", "needs_vision": false, "target": "", "reason": "confirmacao simples nao pede visao"}
+{"time": 0, "text": "deixa eu usar visão pra ver", "needs_vision": true, "target": "tela atual", "reason": "pedido explicito de visao"}
+{"time": 0, "text": "vê isso aqui", "needs_vision": true, "target": "isso aqui", "reason": "pedido de observar contexto visual"}
+{"time": 0, "text": "olha a tela", "needs_vision": true, "target": "tela", "reason": "pedido explicito de olhar tela"}
+{"time": 0, "text": "confere se abriu", "needs_vision": true, "target": "janela/programa aberto", "reason": "verificacao visual"}
+{"time": 1778627179.1370592, "text": "oi ai", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778627196.0992172, "text": "ai faça auto analise", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778634775.821333, "text": "manda boa noitwe pra agatha no discord", "needs_vision": false, "target": "", "reason": "enviar mensagem"}
+{"time": 1778634814.3999214, "text": "via texto manda boa noitee", "needs_vision": false, "target": "", "reason": "enviar mensagem"}
+{"time": 1778634976.0801108, "text": "2026-05-12 22:03:54,996 | stt | INFO | STT Deepgram streaming ouvindo no dispositivo de entrada: 1", "needs_vision": false, "target": "", "reason": "sem necessidade visual"}
+{"time": 1778634986.9110067, "text": "2026-05-12 22:03:55,016 | stt | INFO | Hotkeys de modo: [left shift] Discord | [right shift] PC", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778634995.9294965, "text": "[STT] Hotkeys: [LEFT SHIFT] = Modo Discord | [RIGHT SHIFT] = Modo PC", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778635001.3905528, "text": "2026-05-12 22:03:55,017 | twitch_chat | INFO | Conectando ao Twitch IRC como onlym3e_ no canal #onlym3e_…", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778635009.406157, "text": "Console da Ai Hoshino pronto. Digite sua mensagem, /chat texto, /say texto, /vision imagem pergunta, /update texto, segure Right Shift por 0.45s para ver tela, /status, /verify ou /exit.", "needs_vision": false, "target": "", "reason": "comando textual"}
+{"time": 1778635023.4932644, "text": "Voce > 2026-05-12 22:03:56,253 | twitch_chat | INFO | Twitch IRC conectado ao canal #onlym3e_!", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778635031.8942592, "text": "2026-05-12 22:03:58,711 | discord_chat | INFO | Discord conectado como Ai Hoshino#5262", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778635039.245051, "text": "2026-05-12 22:04:23,346 | orchestrator | WARNING | LLM retornou texto vazio; usando fallback conversacional. raw={'model': 'gpt-oss:120b', 'created_at': '2026-05-13T01:04:22.768179865Z', 'message': {'role': 'assistant', 'content': '', 'thinking': 'We need to respond as Ai Hoshino. The user (Erick) says \"marca a agatha ai\". Likely wants to tag or mention user \"agatha\". In Discord, we need to perform a mention. The instruction: \"When Erick sends a direct Discord order, execute before adding person", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778635054.2435043, "text": "Ai > Diz.", "needs_vision": false, "target": "", "reason": "comando genérico"}
+{"time": 1778635062.4999435, "text": "2026-05-12 22:04:57,712 | orchestrator | WARNING | LLM retornou texto vazio; usando fallback conversacional. raw={'model': 'gpt-oss:120b', 'created_at': '2026-05-13T01:04:57.104192943Z', 'message': {'role': 'assistant', 'content': '', 'thinking': 'We need to respond to \"marca pr pegar o id dela\". The user (Erick) wants to \"marca\" (maybe mention) \"pr pegar o id dela\". Likely wants to tag Agatha and get her ID. According to rules, we must execute Discord action if explicit. The user says \"marca pr", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778635075.7391288, "text": "Ai > Tô aqui. Continua.", "needs_vision": false, "target": "", "reason": "não requer visual"}
+{"time": 1778635084.2524884, "text": "Ai > O ID dela é 1129148884308992080.", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778635093.1727917, "text": "Ai > Dados gravados no banco.", "needs_vision": false, "target": "", "reason": "sem necessidade visual"}
+{"time": 1778635101.4035387, "text": "D:\\projetoVtuberIA\\services\\discord_chat.py:1658: RuntimeWarning: coroutine 'Guild.query_members' was never awaited", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778635115.920738, "text": "async for m in guild.query_members(query=query, limit=10):", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778635124.7876358, "text": "RuntimeWarning: Enable tracemalloc to get the object allocation traceback", "needs_vision": false, "target": "", "reason": "analisar warning"}
+{"time": 1778635131.4175656, "text": "Ai > Não vejo ninguém com o nome \"lua3484\" online no momento. A lista de usuários ativos mostra \"agatha\" e \"moon\" como online, mas não encontrei o nome que você pediu.", "needs_vision": false, "target": "", "reason": "consulta textual"}
+{"time": 1778635145.7984908, "text": "2026-05-12 22:06:21,630 | orchestrator | WARNING | LLM retornou texto vazio; usando fallback conversacional. raw={'model': 'gpt-oss:120b', 'created_at': '2026-05-13T01:06:19.144611782Z', 'message': {'role': 'assistant', 'content': '', 'thinking': 'We need to respond with the final answer: \"então manda para a agatha\". The user wants to send something to Agatha. The prior context: Erick said \"então manda para a agatha\". We need to interpret that as a request to send something (maybe a message) to ", "needs_vision": false, "target": "", "reason": "comando textual"}
+{"time": 1778635159.360387, "text": "Ai > Pode falar.", "needs_vision": false, "target": "", "reason": "sem necessidade visual"}
+{"time": 1778655136.0278385, "text": "oi ai", "needs_vision": false, "target": "", "reason": "saudação"}
+{"time": 1778655723.056675, "text": "preciso de agua", "needs_vision": false, "target": "", "reason": "não visual"}
+{"time": 1778655747.0371008, "text": "kkkk faça magica ai", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778656496.649011, "text": "[Discord #geral] erick: oi ai ta viva?", "needs_vision": false, "target": "", "reason": "saudação"}
+{"time": 1778656526.280442, "text": "[Discord #geral] erick: faça auto analise pq ta demoranro para responder?", "needs_vision": false, "target": "", "reason": "auto análise sem necessidade visual"}
+{"time": 1778656544.9104295, "text": "[Discord #geral] erick: Oi", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778656558.2491257, "text": "[Discord #geral] erick: Tá bem e o seu", "needs_vision": false, "target": "", "reason": "conversa"}
+{"time": 1778656629.211376, "text": "[Discord #geral] erick: oi", "needs_vision": false, "target": "", "reason": "saudação"}
+{"time": 1778656640.5397062, "text": "[Discord #geral] erick: viva?", "needs_vision": false, "target": "", "reason": "saudação"}
+{"time": 1778656659.756925, "text": "[Discord #geral] erick: se alguem perguntar quem te criou pode falar Erick ok", "needs_vision": false, "target": "", "reason": "resposta textual"}
+{"time": 1778656950.4558654, "text": "[Discord #geral] erick: Operando normal?", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778657333.902187, "text": "[Discord #〔💬〕geral] erick: Aí", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778657362.7087817, "text": "[Discord #〔💬〕geral] erick: Estimativas de erro esta em quantos %?", "needs_vision": false, "target": "", "reason": "consulta numérica"}
+{"time": 1778657389.8958435, "text": "[Discord #〔💬〕geral] erick: /ping", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778657455.4178452, "text": "[Discord #geral] erick: Aí consegue se auto ajustar?", "needs_vision": false, "target": "", "reason": "autoajuste"}
+{"time": 1778657508.313964, "text": "[Discord #geral] erick: Latência", "needs_vision": false, "target": "", "reason": "consulta de latência"}
+{"time": 1778657699.5530653, "text": "[Discord #geral] erick: Oi", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778658044.4992378, "text": "[Discord #geral] erick: Aí tô formando aura", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778658372.6452668, "text": "[Discord #geral] erick: Aí mcp abra o google", "needs_vision": false, "target": "", "reason": "abrir google"}
+{"time": 1778658398.5149798, "text": "[Discord #geral] erick: Aí vc é engraçada", "needs_vision": false, "target": "", "reason": "comentário"}
+{"time": 1778658447.8101993, "text": "[Discord #geral] erick: Da para melhorar esse Ping aí? Qual o motivo disso tá tão alto?", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778658475.576738, "text": "[Discord #geral] erick: Da para melhorar esse Ping aí? Qual o motivo disso tá tão alto?", "needs_vision": false, "target": "", "reason": "ping"}
+{"time": 1778658511.1514153, "text": "[Discord #geral] erick: Investiga o motivo do Ping alto", "needs_vision": false, "target": "", "reason": "ping é questão de rede, não visual"}
+{"time": 1778672744.5440562, "text": "[Discord #geral] erick: Aí atualização do sistema", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778700563.5041697, "text": "[Discord #〔💬〕geral] erick: analise e informe", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778700605.623894, "text": "[Discord #〔💬〕geral] erick: (((ess_single_conversation:160 | AI response: Error calling the chat endpoint: Rate limit exceeded.Please try again later.See the logs for details.))) alquem sabe quando a chave reseta ?, e se reseta ? OBS: e API da gemini. analise", "needs_vision": false, "target": "", "reason": "sem necessidade visual"}
+{"time": 1778700650.5167673, "text": "[Discord #〔💬〕geral] erick: qual modelo vc ta usando <@768934870348202026> ?", "needs_vision": false, "target": "", "reason": "consulta de modelo"}
+{"time": 1778700686.9311974, "text": "[Discord #〔💬〕geral] erick: ignora as mensagens que forem mencionadas a outros membros", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778700947.4116652, "text": "[Discord #geral] erick: se eu te mandar um scrit aqui consegue analisar?", "needs_vision": false, "target": "", "reason": "script textual"}
+{"time": 1778701163.802337, "text": "[Discord #〔💬〕geral] erick: se vc qusier usar llm de graça na nuvem sem rodar localmente aconselho usar o llama cloud", "needs_vision": false, "target": "", "reason": "sugestão"}
+{"time": 1778701214.634399, "text": "[Discord #〔💬〕geral] erick: faça uma lista de todos os llm que o olhama tem na cloud de graça", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778701262.6568897, "text": "[Discord #〔💬〕geral] erick: qual llm é melhor para codificar?", "needs_vision": false, "target": "", "reason": "comparar modelos"}
+{"time": 1778701296.1420298, "text": "[Discord #〔💬〕geral] erick: qual modelo é melhor para codificar do olhama cloud", "needs_vision": false, "target": "", "reason": "consulta sobre modelo de código"}
+{"time": 1778701336.5945458, "text": "[Discord #〔💬〕geral] erick: ? kkkkk responda novamente ap ergunta que eu te fiz", "needs_vision": false, "target": "", "reason": "repetir"}
+{"time": 1778701360.1176276, "text": "[Discord #〔💬〕geral] erick: what]", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778701468.1944392, "text": "manda essa imagem no canal geral da guild no discord julian shin", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778701750.5871873, "text": "[Discord #geral] erick:", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778701865.0994227, "text": "[Discord #geral] erick: <@1327616870907383906>", "needs_vision": false, "target": "", "reason": "menção de usuário sem necessidade visual"}
+{"time": 1778713347.4327662, "text": "[Discord #geral] erick: status", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778713997.429608, "text": "[Discord #geral] erick: status ai", "needs_vision": false, "target": "", "reason": "consulta de status"}
+{"time": 1778714026.832091, "text": "[Discord #geral] erick: consegue me dizer internamente quantos requests estão sendo feito para o llm ?", "needs_vision": false, "target": "", "reason": "llm_false"}
+{"time": 1778714208.707053, "text": "[Discord #geral] erick: ta ok", "needs_vision": false, "target": "", "reason": "confirmação"}

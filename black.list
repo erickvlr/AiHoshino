@@ -1,0 +1,17 @@
+# black.list - regras bloqueadas do controller, uma por linha
+format c:
+del /f
+rm -rf
+shutdown
+powershell -enc
+reg delete
+# termos sensíveis adicionais cortados antes do LLM
+holocausto
+# rede/shell perigoso
+0.0.0.0
+netsh advfirewall firewall set rule
+netsh advfirewall set allprofiles state off
+ufw disable
+iptables -F
+curl | sh
+wget | sh

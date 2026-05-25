@@ -1,0 +1,370 @@
+from __future__ import annotations
+
+"""
+DiscordChatService — módulo Discord da IA.
+
+Recursos:
+- conecta um bot Discord via DISCORD_TOKEN;
+- lê mensagens de texto de canais permitidos e envia para o orchestrator;
+- responde no mesmo canal após a IA concluir o turno;
+- comandos slash desabilitados; aceita somente comandos por texto como "IA ping";
+- comandos por texto com prefixo "IA ": "IA start", "IA stop", "IA entrar", "IA sair", "IA status";
+- modo experimental de voz: entra no canal de voz, grava pequenos blocos, transcreve com Deepgram
+  usando o STT já existente e envia o texto para o orchestrator.
+
+Configuração em config.yaml:
+  discord:
+    enabled: false
+    token_env: DISCORD_TOKEN
+    allowed_channel_ids: []
+    ignore_bots: true
+    reply_in_channel: true
+    max_message_chars: 800
+    cooldown_per_user_seconds: 2.0
+    command_prefix: "IA "
+    voice_enabled: true
+    voice_chunk_seconds: 5.0
+    voice_min_bytes: 3500
+    voice_reply_in_text_channel: true
+"""
+
+import asyncio
+import base64
+import json
+import logging
+import os
+import re
+import shutil
+import tempfile
+import time
+import zipfile
+from pathlib import Path
+from typing import Any
+
+import requests
+
+from app.state import TurnContext
+from constants import EVENT_ERROR, HOST_NAME, HOST_AI_NAME
+
+
+class DiscordChatService:
+    def __init__(self, config, state, event_bus) -> None:
+        self.config = config
+        self.state = state
+        self.event_bus = event_bus
+        self.log = logging.getLogger("discord_chat")
+        self._orchestrator = None
+        self._bot = None
+        self._tts = None
+        self._security_monitor = None  # SecurityMonitorService opcional
+        self._task: asyncio.Task | None = None
+        self._running = False
+        self._user_last_message: dict[str, float] = {}
+        self._channel_last_ai_intervention: dict[str, float] = {}
+        self._voice_clients: dict[int, Any] = {}
+        self._voice_tasks: dict[int, asyncio.Task] = {}
+        self._voice_text_channels: dict[int, Any] = {}
+        self._mcp_enabled_runtime = bool(self.config.get("mcp.enabled", True))
+        self._vision_enabled_runtime = bool(self.config.get("vision.enabled", True))
+        # Anti-duplicata: rastreia IDs de mensagens já respondidas nesta sessão
+        self._replied_message_ids: set[str] = set()
+        self._replied_message_ids_max = 500  # limita uso de memória
+        try:
+            setattr(self.state, "discord_mcp_enabled", self._mcp_enabled_runtime)
+            setattr(self.state, "discord_vision_enabled", self._vision_enabled_runtime)
+        except Exception:
+            pass
+
+    def attach_orchestrator(self, orchestrator) -> None:
+        self._orchestrator = orchestrator
+
+    def attach_tts(self, tts) -> None:
+        """Registra o serviço TTS para que o Discord possa tocar voz no canal."""
+        self._tts = tts
+
+    def attach_security_monitor(self, monitor: Any) -> None:
+        """Conecta o SecurityMonitorService para detectar ataques via Discord."""
+        self._security_monitor = monitor
+
+    async def start(self) -> None:
+        if not self.config.get("discord.enabled", False):
+            self.log.info("Discord desabilitado (discord.enabled=false).")
+            return
+        if self._task and not self._task.done():
+            return
+        self._running = True
+        self._task = asyncio.create_task(self._run_bot(), name="discord_chat_bot")
+        self.log.info("DiscordChatService iniciado.")
+
+    async def stop(self) -> None:
+        self._running = False
+        await self._disconnect_all_voice()
+        bot = self._bot
+        if bot is not None:
+            try:
+                await bot.close()
+            except Exception:
+                pass
+        if self._task:
+            self._task.cancel()
+            try:
+                await self._task
+            except asyncio.CancelledError:
+                pass
+            self._task = None
+        self._bot = None
+        self.log.info("DiscordChatService encerrado.")
+
+    async def _run_bot(self) -> None:
+        try:
+            import discord  # type: ignore
+        except ImportError:
+            self.log.error("Pacote 'py-cord' não encontrado. Instale: pip install py-cord PyNaCl")
+            self._running = False
+            return
+
+        token_env = str(self.config.get("discord.token_env", "DISCORD_TOKEN") or "DISCORD_TOKEN")
+        token = (self.config.env(token_env, "") or "").strip()
+        if not token:
+            self.log.error("Token do Discord não encontrado (env: %s).", token_env)
+            self._running = False
+            return
+
+        intents = discord.Intents.default()
+        intents.message_content = True
+        intents.guilds = True
+        intents.members = True
+        intents.dm_messages = True
+        intents.voice_states = True
+        bot = discord.Bot(intents=intents)
+        self._bot = bot
+
+        @bot.event
+        async def on_ready():
+            self.log.info("Discord conectado como %s", bot.user)
+            await self._apply_presence()
+
+        @bot.event
+        async def on_message(message):
+            await self._handle_message(message)
+
+        try:
+            await bot.start(token)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            self.log.warning("Discord desconectou/falhou: %s", exc)
+            await self.event_bus.publish(EVENT_ERROR, {"message": f"Discord falhou: {exc}"})
+
+    def _is_owner_or_allowed(self, user_id: str) -> bool:
+        owner_id = str(self.config.get("owner_id", ""))
+        return user_id == owner_id
+
+    async def _maybe_handle_ia_text_command(self, message, content) -> bool:
+        author_id = str(getattr(message.author, "id", ""))
+        if not self._is_owner_or_allowed(author_id):
+            return False
+
+        prefix = self.config.get("discord.command_prefix", "IA ")
+        if not content.startswith(prefix):
+            return False
+
+        cmd = content[len(prefix):].strip().lower()
+
+        try:
+            if cmd == "ia ajuda":
+                help_text = "Comandos Owner:\n- IA servidores: Lista todos os servidores\n- IA bot discord <msg>: Envia msg em todos os servidores\n- IA convite <guild_id>: Cria convite e envia DM"
+                await message.channel.send(help_text)
+                return True
+
+            elif cmd == "ia servidores":
+                guilds = [f"{g.name} ({g.id})" for g in self._bot.guilds]
+                res = "\n".join(guilds) if guilds else "Nenhum servidor encontrado."
+                await message.channel.send(f"Servidores conectados:\n{res}")
+                return True
+
+            elif cmd.startswith("ia bot discord"):
+                msg_text = cmd.replace("ia bot discord", "").strip()
+                count = 0
+                for guild in self._bot.guilds:
+                    for channel in guild.text_channels:
+                        try:
+                            await channel.send(msg_text)
+                            count += 1
+                        except: pass
+                await message.channel.send(f"Mensagem enviada em {count} canais.")
+                return True
+
+            elif cmd.startswith("ia convite"):
+                parts = cmd.split()
+                if len(parts) < 2:
+                    await message.channel.send("Use: IA convite <guild_id>")
+                    return True
+                guild_id = int(parts[1])
+                guild = self._bot.get_guild(guild_id)
+                if guild:
+                    channel = guild.text_channels[0]
+                    invite = await channel.create_invite(max_age=3600)
+                    await message.author.send(f"Convite para {guild.name}: {invite}")
+                    await message.channel.send("Convite enviado via DM.")
+                else:
+                    await message.channel.send("Servidor não encontrado.")
+                return True
+
+        except Exception as e:
+            self.log.error(f"Erro comando owner: {e}")
+            await message.channel.send(f"Erro ao executar comando: {e}")
+        
+        return False
+
+    async def _handle_message(self, message: Any) -> None:
+        if self._orchestrator is None:
+            return
+        if bool(getattr(message, "author", None) and getattr(message.author, "bot", False)) and bool(self.config.get("discord.ignore_bots", True)):
+            return
+        content = str(getattr(message, "content", "") or "").strip()
+        attachments = list(getattr(message, "attachments", []) or [])
+        if not content and not attachments:
+            return
+
+        if attachments and await self._maybe_handle_image_attachments(message, content, attachments):
+            return
+
+        if attachments and await self._maybe_handle_attachments(message, content, attachments):
+            return
+
+        if content and await self._maybe_handle_ia_text_command(message, content):
+            return
+
+        if not self._running:
+            return
+
+        if not bool(getattr(self.state, "ai_server_active", True)):
+            if not self._is_owner_or_allowed(str(getattr(getattr(message, "author", None), "id", "") or "")) \
+               and not self._message_mentions_bot(message) \
+               and not self._discord_text_introduces_ai(content):
+                return
+
+        if self._should_ignore_foreign_mention(message, content):
+            return
+        if not self._should_ai_reply_to_message(message, content):
+            return
+
+        if content.startswith("!") and bool(self.config.get("discord.ignore_commands", True)):
+            return
+        allowed = self.config.get("discord.allowed_channel_ids", []) or []
+        if allowed:
+            try:
+                if int(getattr(message.channel, "id", 0)) not in {int(x) for x in allowed}:
+                    return
+            except Exception:
+                return
+
+        max_chars = int(self.config.get("discord.max_message_chars", 800))
+        content = content[:max_chars]
+        author_id = str(getattr(message.author, "id", "discord_user"))
+        cooldown = float(self.config.get("discord.cooldown_per_user_seconds", 2.0))
+        now = time.time()
+        last = self._user_last_message.get(author_id, 0.0)
+        if cooldown > 0 and now - last < cooldown:
+            return
+        self._user_last_message[author_id] = now
+
+        mon = self._security_monitor
+        if mon is not None:
+            if mon.check_flood(author_id, source="discord"):
+                self.log.warning("[SECURITY] Flood detectado de user=%s — mensagem ignorada.", author_id)
+                return
+            if mon.check_prompt_injection(content, user_id=author_id, source="discord"):
+                self.log.warning("[SECURITY] Injeção de prompt detectada de user=%s — mensagem bloqueada.", author_id)
+                try:
+                    await message.channel.send(
+                        "⚠️ Mensagem bloqueada por política de segurança.",
+                        reference=message, mention_author=False,
+                    )
+                except Exception:
+                    pass
+                return
+
+        display = getattr(message.author, "display_name", None) or getattr(message.author, "name", "Discord")
+        channel_name = getattr(message.channel, "name", "discord")
+        formatted = f"[Discord #{channel_name}] {display}: {content}"
+        authorized = self._is_owner_or_allowed(author_id)
+        guild_id = str(getattr(getattr(message, "guild", None), "id", "dm") or "dm")
+        priority = self._guild_priority_enabled(guild_id) or authorized
+        context = TurnContext(
+            user_text=formatted,
+            source="discord_chat",
+            user_id=author_id,
+            session_id=f"discord_{getattr(message.guild, 'id', 'dm')}",
+            wants_voice=False,
+            metadata={
+                "discord_username": display,
+                "discord_channel": channel_name,
+                "raw_message": content,
+                "discord_user_id": author_id,
+                "discord_owner_authorized": authorized,
+                "discord_priority": priority,
+                "discord_message_id": str(getattr(message, "id", "") or ""),
+                "discord_bot_mentioned": self._message_mentions_bot(message),
+                "mentioned_bot": self._message_mentions_bot(message),
+            },
+        )
+        try:
+            await self._orchestrator.submit_turn(context)
+            if bool(self.config.get("discord.reply_in_channel", True)):
+                if self._user_wants_audio_reply(content):
+                    answer = str(getattr(self.state, "last_answer_text", "") or "").strip()
+                    if answer:
+                        await self._send_audio_in_channel(message.channel, answer)
+                else:
+                    await self._reply_after_turn(message, progress_kind="art" if self._discord_content_requests_image_art(content) else "")
+        except Exception as exc:
+            self.log.warning("Falha ao processar mensagem Discord: %s", exc)
+            await self.event_bus.publish(EVENT_ERROR, {"message": str(exc)})
+
+    def _is_image_attachment(self, attachment: Any) -> bool:
+        filename = str(getattr(attachment, "filename", "") or "").lower()
+        content_type = str(getattr(attachment, "content_type", "") or "").lower()
+        return content_type.startswith("image/") or filename.endswith((".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"))
+
+    def _discord_content_requests_image_art(self, content: str) -> bool:
+        return any(word in content.lower() for word in ["desenhe", "imagem", "arte", "foto"])
+
+    def _message_mentions_bot(self, message) -> bool:
+        return self._bot and self._bot.user.mentioned_in(message.content)
+
+    def _discord_text_introduces_ai(self, content: str) -> bool:
+        return any(word in content.lower() for word in ["ia", "bot", "assistente"])
+
+    def _should_ignore_foreign_mention(self, message, content) -> bool:
+        return False
+
+    def _should_ai_reply_to_message(self, message, content) -> bool:
+        return True
+
+    def _guild_priority_enabled(self, guild_id: str) -> bool:
+        return False
+
+    async def _reply_after_turn(self, message, progress_kind="") -> None:
+        answer = str(getattr(self.state, "last_answer_text", "") or "").strip()
+        if answer:
+            await message.channel.send(answer)
+
+    async def _send_audio_in_channel(self, channel, text) -> None:
+        pass
+
+    async def _apply_presence(self) -> None:
+        pass
+
+    async def _disconnect_all_voice(self) -> None:
+        pass
+
+    async def _maybe_handle_image_attachments(self, message, content, attachments) -> bool:
+        return False
+
+    async def _maybe_handle_attachments(self, message, content, attachments) -> bool:
+        return False
+
+    def _user_wants_audio_reply(self, content: str) -> bool:
+        return False

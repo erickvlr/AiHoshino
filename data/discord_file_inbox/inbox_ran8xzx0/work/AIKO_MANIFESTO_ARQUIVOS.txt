@@ -1,0 +1,7 @@
+Manifesto da caixa de arquivos da Aiko
+
+- __pycache__\orchestrator.cpython-311.pyc (150386 bytes)
+- AIKO_RELATORIO_CORRECAO.txt (467 bytes)
+- orchestrator.py (107883 bytes)
+
+Total aproximado: 258736 bytes
